@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>个人 Todo - AliUED 风格</title>
+    <link rel="stylesheet" href="product-intro/tokens.css" />
+    <style>
+      /* ===== 基础排版（基于 tokens.css） ===== */
+      :root{
+        --todo-container-max: var(--page-container-max, 1120px);
+        --todo-focus: var(--focus-ring, 0 0 0 3px rgba(16,71,245,0.18));
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        font-family:var(--font-family-base);
+        font-size:var(--font-size-body-1);
+        line-height:var(--font-lineheight-2);
+        color:var(--color-text1-4);
+        background:var(--color-fill1-1);
+      }
+      a{ color:var(--color-brand1-6); text-decoration:none; }
+      a:hover{ color:var(--color-brand1-7); }
+      .sr-only{
+        position:absolute;
+        width:1px;
+        height:1px;
+        padding:0;
+        margin:-1px;
+        overflow:hidden;
+        clip:rect(0,0,0,0);
+        white-space:nowrap;
+        border:0;
+      }
+      .container{
+        max-width:var(--todo-container-max);
+        margin:0 auto;
+        padding:0 var(--s-6);
+      }
+
+      /* ===== 组件基线 ===== */
+      .card{
+        background:var(--color-white);
+        border:1px solid var(--color-line1-1);
+        border-radius:var(--corner-3);
+        box-shadow:var(--shadow-3-down);
+      }
+      .btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:var(--s-2);
+        height:var(--btn-size-l-height);
+        padding:0 var(--btn-size-l-padding);
+        border-radius:var(--btn-size-l-corner);
+        border:1px solid transparent;
+        font-size:var(--btn-size-l-font);
+        font-weight:var(--font-weight-medium);
+        cursor:pointer;
+        user-select:none;
+        background:transparent;
+        color:var(--color-text1-4);
+        transition:background-color 160ms cubic-bezier(0.2,0,0,1), color 160ms cubic-bezier(0.2,0,0,1), border-color 160ms cubic-bezier(0.2,0,0,1), transform 120ms cubic-bezier(0.2,0,0,1);
+      }
+      .btn:active{ transform:translateY(1px); }
+      .btn:focus-visible{ outline:none; box-shadow:var(--todo-focus); }
+      .btn[disabled]{ cursor:not-allowed; opacity:0.6; transform:none; }
+      .btn-primary{
+        background:var(--btn-pure-primary-bg);
+        color:var(--btn-pure-primary-color);
+        border-color:var(--btn-pure-primary-border-color);
+      }
+      .btn-primary:hover{ background:var(--btn-pure-primary-bg-hover); }
+      .btn-primary:active{ background:var(--btn-pure-primary-bg-active); }
+      .btn-ghost{
+        background:var(--btn-pure-normal-bg);
+        color:var(--btn-pure-normal-color);
+        border-color:var(--btn-pure-normal-border-color);
+      }
+      .btn-ghost:hover{ background:var(--btn-pure-normal-bg-hover); }
+      .btn-ghost:active{ background:var(--btn-pure-normal-bg-active); }
+      .btn-text{
+        background:transparent;
+        border-color:transparent;
+        padding:0 var(--s-3);
+        height:var(--btn-size-m-height);
+        border-radius:var(--corner-semicircle);
+        font-size:var(--btn-size-m-font);
+        color:var(--color-text1-3);
+      }
+      .btn-text:hover{ background:var(--color-fill1-2); color:var(--color-text1-4); }
+      .btn-danger{
+        color:var(--color-error-1);
+      }
+      .btn-danger:hover{
+        background:rgba(243,50,0,0.08);
+      }
+      .chip{
+        display:inline-flex;
+        align-items:center;
+        gap:var(--s-2);
+        padding:0 var(--s-4);
+        height:28px;
+        border-radius:var(--corner-semicircle);
+        background:var(--color-brand1-1);
+        color:var(--color-brand1-8);
+        border:1px solid var(--color-brand1-2);
+        font-size:12px;
+        font-weight:var(--font-weight-medium);
+        white-space:nowrap;
+      }
+      .chip.gray{
+        background:var(--color-fill1-2);
+        border-color:var(--color-line1-1);
+        color:var(--color-text1-3);
+      }
+      .chip.warn{
+        background:rgba(255,106,0,0.10);
+        border-color:rgba(255,106,0,0.24);
+        color:var(--color-warning-1);
+      }
+      .chip.danger{
+        background:rgba(243,50,0,0.08);
+        border-color:rgba(243,50,0,0.22);
+        color:var(--color-error-1);
+      }
+      .field{
+        display:flex;
+        flex-direction:column;
+        gap:var(--s-2);
+        min-width:0;
+      }
+      .label{
+        font-size:12px;
+        color:var(--color-text1-3);
+      }
+      .input, .select{
+        height:var(--btn-size-l-height);
+        padding:0 var(--s-4);
+        border-radius:var(--corner-2);
+        border:1px solid var(--color-line1-2);
+        background:var(--color-white);
+        color:var(--color-text1-4);
+        font:inherit;
+      }
+      .input::placeholder{ color:var(--color-text1-2); }
+      .input:focus-visible, .select:focus-visible{
+        outline:none;
+        border-color:var(--color-brand1-6);
+        box-shadow:var(--todo-focus);
+      }
+
+      /* ===== 顶栏 ===== */
+      .topbar{
+        position:sticky;
+        top:0;
+        z-index:50;
+        background:rgba(248,248,248,0.86);
+        backdrop-filter:saturate(180%) blur(10px);
+        border-bottom:1px solid var(--color-line1-4);
+      }
+      .topbar-inner{
+        height:64px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:var(--s-6);
+      }
+      .brand{
+        display:flex;
+        align-items:center;
+        gap:var(--s-3);
+        min-width:0;
+      }
+      .brand-mark{
+        width:36px;
+        height:36px;
+        border-radius:var(--corner-3);
+        background:var(--color-gradient-2);
+        box-shadow:var(--shadow-3-down);
+        border:1px solid rgba(0,0,0,0.04);
+      }
+      .brand-name{
+        display:flex;
+        flex-direction:column;
+        min-width:0;
+      }
+      .brand-name strong{
+        font-weight:var(--font-weight-semi-bold);
+        color:var(--color-text1-5);
+        line-height:var(--font-lineheight-1);
+      }
+      .brand-name span{
+        font-size:12px;
+        color:var(--color-text1-3);
+        line-height:var(--font-lineheight-1);
+      }
+      .topbar-actions{
+        display:flex;
+        align-items:center;
+        gap:var(--s-3);
+        min-width:0;
+      }
+      .search{
+        width:min(420px, 52vw);
+        position:relative;
+      }
+      .search .input{
+        width:100%;
+        padding-left:var(--s-10);
+      }
+      .search-icon{
+        position:absolute;
+        left:var(--s-3);
+        top:50%;
+        transform:translateY(-50%);
+        width:18px;
+        height:18px;
+        color:var(--color-text1-2);
+        pointer-events:none;
+      }
+
+      /* ===== 布局 ===== */
+      main{
+        padding:var(--s-8) 0 var(--s-18);
+      }
+      .layout{
+        display:grid;
+        grid-template-columns:320px 1fr;
+        gap:var(--s-6);
+        align-items:start;
+      }
+      .panel{
+        padding:var(--s-6);
+      }
+      .panel-title{
+        margin:0 0 var(--s-4) 0;
+        font-size:var(--font-size-title);
+        font-weight:var(--font-weight-semi-bold);
+        color:var(--color-text1-5);
+        line-height:var(--font-lineheight-1);
+      }
+      .muted{
+        color:var(--color-text1-3);
+      }
+
+      /* ===== 侧栏 ===== */
+      .sidebar{
+        position:sticky;
+        top:80px;
+      }
+      .side-group + .side-group{
+        margin-top:var(--s-6);
+      }
+      .side-nav{
+        display:flex;
+        flex-direction:column;
+        gap:var(--s-2);
+      }
+      .side-item{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:var(--s-3);
+        padding:var(--s-3) var(--s-4);
+        border-radius:var(--corner-2);
+        cursor:pointer;
+        border:1px solid transparent;
+        background:transparent;
+        text-align:left;
+        font:inherit;
+        color:var(--color-text1-4);
+      }
+      .side-item:hover{
+        background:var(--color-fill1-2);
+      }
+      .side-item[aria-current="page"]{
+        background:var(--color-brand1-1);
+        border-color:var(--color-brand1-2);
+        color:var(--color-brand1-8);
+      }
+      .count{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-width:26px;
+        height:20px;
+        padding:0 var(--s-2);
+        border-radius:var(--corner-semicircle);
+        font-size:12px;
+        color:var(--color-text1-3);
+        background:var(--color-white);
+        border:1px solid var(--color-line1-1);
+      }
+
+      /* ===== 主面板：统计/新增/列表 ===== */
+      .stats{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0,1fr));
+        gap:var(--s-4);
+      }
+      .stat{
+        padding:var(--s-5);
+      }
+      .stat .k{
+        font-size:12px;
+        color:var(--color-text1-3);
+      }
+      .stat .v{
+        margin-top:var(--s-2);
+        font-size:var(--font-size-display-1);
+        line-height:var(--font-lineheight-1);
+        font-weight:var(--font-weight-extra-bold);
+        color:var(--color-text1-5);
+        letter-spacing:-0.02em;
+      }
+      .stat .hint{
+        margin-top:var(--s-2);
+        font-size:12px;
+        color:var(--color-text1-3);
+      }
+      .add{
+        margin-top:var(--s-6);
+        padding:var(--s-6);
+      }
+      .add-grid{
+        display:grid;
+        grid-template-columns:1fr 160px 140px 160px auto;
+        gap:var(--s-4);
+        align-items:end;
+      }
+      .add-actions{
+        display:flex;
+        gap:var(--s-3);
+        align-items:center;
+        justify-content:flex-end;
+      }
+
+      .toolbar{
+        margin-top:var(--s-6);
+        display:flex;
+        flex-wrap:wrap;
+        gap:var(--s-3);
+        align-items:center;
+        justify-content:space-between;
+      }
+      .tabs{
+        display:flex;
+        gap:var(--s-2);
+        flex-wrap:wrap;
+        align-items:center;
+      }
+      .tab{
+        height:32px;
+        padding:0 var(--s-4);
+        border-radius:var(--corner-semicircle);
+        border:1px solid var(--color-line1-1);
+        background:var(--color-white);
+        cursor:pointer;
+        font:inherit;
+        color:var(--color-text1-3);
+      }
+      .tab:hover{ background:var(--color-fill1-2); }
+      .tab[aria-selected="true"]{
+        background:var(--color-brand1-1);
+        border-color:var(--color-brand1-2);
+        color:var(--color-brand1-8);
+        font-weight:var(--font-weight-medium);
+      }
+      .list{
+        margin-top:var(--s-4);
+        padding:var(--s-2);
+      }
+      .todo{
+        display:grid;
+        grid-template-columns:28px 1fr auto;
+        gap:var(--s-3);
+        align-items:center;
+        padding:var(--s-4);
+        border-radius:var(--corner-3);
+      }
+      .todo + .todo{
+        border-top:1px solid var(--color-line1-4);
+        border-top-left-radius:0;
+        border-top-right-radius:0;
+      }
+      .todo:hover{
+        background:var(--color-fill1-1);
+      }
+      .check{
+        width:18px;
+        height:18px;
+        border-radius:var(--corner-2);
+        border:1px solid var(--color-line1-2);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        cursor:pointer;
+        background:var(--color-white);
+      }
+      .check input{
+        width:18px;
+        height:18px;
+        margin:0;
+        opacity:0;
+        position:absolute;
+      }
+      .check svg{
+        width:14px;
+        height:14px;
+        opacity:0;
+      }
+      .todo[data-completed="true"] .check{
+        background:var(--color-brand1-6);
+        border-color:var(--color-brand1-6);
+      }
+      .todo[data-completed="true"] .check svg{
+        opacity:1;
+        color:var(--color-text1-6);
+      }
+      .todo-main{
+        min-width:0;
+      }
+      .todo-title{
+        margin:0;
+        font-size:var(--font-size-subhead);
+        font-weight:var(--font-weight-medium);
+        line-height:var(--font-lineheight-1);
+        color:var(--color-text1-5);
+        word-break:break-word;
+      }
+      .todo[data-completed="true"] .todo-title{
+        color:var(--color-text1-2);
+        text-decoration:line-through;
+      }
+      .todo-meta{
+        margin-top:var(--s-2);
+        display:flex;
+        flex-wrap:wrap;
+        gap:var(--s-2);
+        align-items:center;
+      }
+      .todo-actions{
+        display:flex;
+        gap:var(--s-2);
+        align-items:center;
+      }
+      .icon-btn{
+        width:36px;
+        height:36px;
+        border-radius:var(--corner-semicircle);
+        border:1px solid transparent;
+        background:transparent;
+        cursor:pointer;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        color:var(--color-text1-3);
+      }
+      .icon-btn:hover{
+        background:var(--color-fill1-2);
+        color:var(--color-text1-4);
+      }
+      .icon-btn:focus-visible{
+        outline:none;
+        box-shadow:var(--todo-focus);
+      }
+      .empty{
+        padding:var(--s-12) var(--s-6);
+        text-align:center;
+        color:var(--color-text1-3);
+      }
+      .empty strong{
+        display:block;
+        color:var(--color-text1-5);
+        font-size:var(--font-size-title);
+        margin-bottom:var(--s-2);
+      }
+
+      /* ===== 响应式 ===== */
+      @media (max-width: 980px){
+        .layout{ grid-template-columns:1fr; }
+        .sidebar{ position:static; top:auto; }
+        .add-grid{ grid-template-columns:1fr 1fr; }
+        .add-actions{ justify-content:flex-start; grid-column:1 / -1; }
+        .search{ width:min(560px, 56vw); }
+      }
+      @media (max-width: 560px){
+        .container{ padding:0 var(--s-4); }
+        .topbar-inner{ gap:var(--s-3); }
+        .brand-name span{ display:none; }
+        .search{ width:min(320px, 52vw); }
+        .stats{ grid-template-columns:1fr; }
+        .todo{ grid-template-columns:28px 1fr; }
+        .todo-actions{ grid-column:1 / -1; justify-content:flex-end; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand" aria-label="页面标题">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div class="brand-name">
+            <strong>个人 Todo</strong>
+            <span>基于 AliUED tokens 的轻量页面</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search" role="search">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <label class="sr-only" for="searchInput">搜索</label>
+            <input id="searchInput" class="input" type="search" placeholder="搜索任务（Ctrl / ⌘ + K）" autocomplete="off" />
+          </div>
+
+          <button id="clearCompletedBtn" class="btn btn-ghost" type="button" title="清理已完成">
+            清理已完成
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <div class="layout">
+          <aside class="sidebar">
+            <section class="card panel side-group" aria-label="快捷视图">
+              <h2 class="panel-title">快捷视图</h2>
+              <div class="side-nav" id="quickViews">
+                <button class="side-item" type="button" data-view="inbox" aria-current="page">
+                  <span>收件箱</span>
+                  <span class="count" id="countInbox">0</span>
+                </button>
+                <button class="side-item" type="button" data-view="today">
+                  <span>今天</span>
+                  <span class="count" id="countToday">0</span>
+                </button>
+                <button class="side-item" type="button" data-view="overdue">
+                  <span>逾期</span>
+                  <span class="count" id="countOverdue">0</span>
+                </button>
+                <button class="side-item" type="button" data-view="done">
+                  <span>已完成</span>
+                  <span class="count" id="countDone">0</span>
+                </button>
+              </div>
+              <p class="muted" style="margin: var(--s-4) 0 0 0; font-size:12px;">
+                提示：在搜索框按 <strong>Ctrl/⌘ + K</strong> 快速聚焦。
+              </p>
+            </section>
+
+            <section class="card panel side-group" aria-label="标签">
+              <h2 class="panel-title">标签</h2>
+              <div class="side-nav" id="tagViews">
+                <button class="side-item" type="button" data-tag="工作">
+                  <span>工作</span><span class="count" id="countTagWork">0</span>
+                </button>
+                <button class="side-item" type="button" data-tag="学习">
+                  <span>学习</span><span class="count" id="countTagStudy">0</span>
+                </button>
+                <button class="side-item" type="button" data-tag="生活">
+                  <span>生活</span><span class="count" id="countTagLife">0</span>
+                </button>
+              </div>
+            </section>
+          </aside>
+
+          <section aria-label="Todo 主区域">
+            <section class="stats" aria-label="统计">
+              <div class="card stat">
+                <div class="k">总任务</div>
+                <div class="v" id="statTotal">0</div>
+                <div class="hint">包含已完成</div>
+              </div>
+              <div class="card stat">
+                <div class="k">待办</div>
+                <div class="v" id="statActive">0</div>
+                <div class="hint">优先处理今天与逾期</div>
+              </div>
+              <div class="card stat">
+                <div class="k">完成率</div>
+                <div class="v" id="statRate">0%</div>
+                <div class="hint">基于本地数据</div>
+              </div>
+            </section>
+
+            <section class="card add" aria-label="新增任务">
+              <h2 class="panel-title" style="margin-bottom: var(--s-5);">新增任务</h2>
+              <form id="addForm" class="add-grid">
+                <div class="field">
+                  <label class="label" for="titleInput">任务内容</label>
+                  <input id="titleInput" class="input" type="text" placeholder="例如：整理本周计划" maxlength="120" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="dueInput">截止日期</label>
+                  <input id="dueInput" class="input" type="date" />
+                </div>
+                <div class="field">
+                  <label class="label" for="prioritySelect">优先级</label>
+                  <select id="prioritySelect" class="select">
+                    <option value="P2">P2（普通）</option>
+                    <option value="P1">P1（高）</option>
+                    <option value="P3">P3（低）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="tagSelect">标签</label>
+                  <select id="tagSelect" class="select">
+                    <option value="生活">生活</option>
+                    <option value="工作">工作</option>
+                    <option value="学习">学习</option>
+                  </select>
+                </div>
+                <div class="add-actions">
+                  <button class="btn btn-primary" type="submit">添加</button>
+                  <button id="resetFormBtn" class="btn btn-ghost" type="button">清空</button>
+                </div>
+              </form>
+            </section>
+
+            <div class="toolbar" aria-label="筛选工具栏">
+              <div class="tabs" role="tablist" aria-label="状态筛选">
+                <button class="tab" type="button" role="tab" aria-selected="true" data-filter="all">全部</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-filter="active">待办</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-filter="completed">已完成</button>
+              </div>
+              <div class="muted" style="font-size:12px;">
+                当前视图：<span id="viewLabel">收件箱</span>
+              </div>
+            </div>
+
+            <section class="card list" aria-label="任务列表">
+              <div id="todoList"></div>
+              <div id="emptyState" class="empty" hidden>
+                <strong>暂无任务</strong>
+                <div>试试在上方新增一个任务，或调整筛选条件。</div>
+              </div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (() => {
+        /** @typedef {{id:string,title:string,completed:boolean,createdAt:number,dueDate:string|null,priority:'P1'|'P2'|'P3',tag:'工作'|'学习'|'生活'}} Todo */
+
+        const STORAGE_KEY = 'aliued_todos_v1';
+        const $ = (sel) => document.querySelector(sel);
+
+        function uuid() {
+          // 优先使用原生 randomUUID；否则降级到非加密强度的实现（满足本地 demo / 静态页需求）
+          if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+            return globalThis.crypto.randomUUID();
+          }
+          const rnd = () => Math.floor((1 + Math.random()) * 0x10000).toString(16).slice(1);
+          return `${rnd()}${rnd()}-${rnd()}-${rnd()}-${rnd()}-${rnd()}${rnd()}${rnd()}`;
+        }
+
+        const els = {
+          searchInput: $('#searchInput'),
+          clearCompletedBtn: $('#clearCompletedBtn'),
+          addForm: $('#addForm'),
+          titleInput: $('#titleInput'),
+          dueInput: $('#dueInput'),
+          prioritySelect: $('#prioritySelect'),
+          tagSelect: $('#tagSelect'),
+          resetFormBtn: $('#resetFormBtn'),
+          todoList: $('#todoList'),
+          emptyState: $('#emptyState'),
+          tabs: Array.from(document.querySelectorAll('.tab')),
+          quickViews: $('#quickViews'),
+          tagViews: $('#tagViews'),
+          viewLabel: $('#viewLabel'),
+          statTotal: $('#statTotal'),
+          statActive: $('#statActive'),
+          statRate: $('#statRate'),
+          countInbox: $('#countInbox'),
+          countToday: $('#countToday'),
+          countOverdue: $('#countOverdue'),
+          countDone: $('#countDone'),
+          countTagWork: $('#countTagWork'),
+          countTagStudy: $('#countTagStudy'),
+          countTagLife: $('#countTagLife'),
+        };
+
+        /** @type {Todo[]} */
+        let todos = [];
+        let currentFilter = 'all'; // all | active | completed
+        let currentView = { type: 'quick', value: 'inbox' }; // quick: inbox/today/overdue/done | tag: {tag}
+
+        function nowISODate() {
+          const d = new Date();
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}-${m}-${day}`;
+        }
+
+        function isToday(isoDate) {
+          if (!isoDate) return false;
+          return isoDate === nowISODate();
+        }
+
+        function isOverdue(isoDate) {
+          if (!isoDate) return false;
+          // 按本地日期 00:00 对比
+          const today = new Date(nowISODate() + 'T00:00:00');
+          const due = new Date(isoDate + 'T00:00:00');
+          return due.getTime() < today.getTime();
+        }
+
+        function load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            if (!Array.isArray(data)) return false;
+            todos = data.filter(Boolean);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function save() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        }
+
+        function seedIfEmpty() {
+          if (todos.length) return;
+          const today = nowISODate();
+          todos = [
+            { id: uuid(), title: '整理本周计划（优先列出 3 个最重要的目标）', completed: false, createdAt: Date.now(), dueDate: today, priority: 'P1', tag: '工作' },
+            { id: uuid(), title: '学习 30 分钟：复盘设计 token 的命名规则', completed: false, createdAt: Date.now(), dueDate: null, priority: 'P2', tag: '学习' },
+            { id: uuid(), title: '买菜 & 准备晚餐', completed: true, createdAt: Date.now() - 86400000, dueDate: null, priority: 'P3', tag: '生活' },
+          ];
+          save();
+        }
+
+        function setViewLabel() {
+          if (currentView.type === 'quick') {
+            const map = { inbox: '收件箱', today: '今天', overdue: '逾期', done: '已完成' };
+            els.viewLabel.textContent = map[currentView.value] || '收件箱';
+          } else {
+            els.viewLabel.textContent = `标签：${currentView.value}`;
+          }
+        }
+
+        function matchesView(todo) {
+          if (currentView.type === 'tag') return todo.tag === currentView.value;
+          switch (currentView.value) {
+            case 'today': return !todo.completed && isToday(todo.dueDate);
+            case 'overdue': return !todo.completed && isOverdue(todo.dueDate);
+            case 'done': return todo.completed;
+            case 'inbox':
+            default: return true;
+          }
+        }
+
+        function matchesFilter(todo) {
+          if (currentFilter === 'active') return !todo.completed;
+          if (currentFilter === 'completed') return todo.completed;
+          return true;
+        }
+
+        function matchesSearch(todo) {
+          const q = (els.searchInput.value || '').trim().toLowerCase();
+          if (!q) return true;
+          return todo.title.toLowerCase().includes(q) || String(todo.tag).toLowerCase().includes(q);
+        }
+
+        function priorityChip(priority) {
+          if (priority === 'P1') return { text: 'P1 高', cls: 'danger' };
+          if (priority === 'P3') return { text: 'P3 低', cls: 'gray' };
+          return { text: 'P2 普通', cls: 'gray' };
+        }
+
+        function dueChip(todo) {
+          if (!todo.dueDate) return null;
+          if (isOverdue(todo.dueDate) && !todo.completed) return { text: `逾期 ${todo.dueDate}`, cls: 'danger' };
+          if (isToday(todo.dueDate) && !todo.completed) return { text: `今天 ${todo.dueDate}`, cls: 'warn' };
+          return { text: `截止 ${todo.dueDate}`, cls: 'gray' };
+        }
+
+        function escapeHtml(s) {
+          return String(s)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+        }
+
+        function renderStats() {
+          const total = todos.length;
+          const done = todos.filter(t => t.completed).length;
+          const active = total - done;
+          const rate = total === 0 ? 0 : Math.round((done / total) * 100);
+
+          const today = todos.filter(t => !t.completed && isToday(t.dueDate)).length;
+          const overdue = todos.filter(t => !t.completed && isOverdue(t.dueDate)).length;
+
+          const tagWork = todos.filter(t => !t.completed && t.tag === '工作').length;
+          const tagStudy = todos.filter(t => !t.completed && t.tag === '学习').length;
+          const tagLife = todos.filter(t => !t.completed && t.tag === '生活').length;
+
+          els.statTotal.textContent = String(total);
+          els.statActive.textContent = String(active);
+          els.statRate.textContent = `${rate}%`;
+
+          els.countInbox.textContent = String(active);
+          els.countToday.textContent = String(today);
+          els.countOverdue.textContent = String(overdue);
+          els.countDone.textContent = String(done);
+
+          els.countTagWork.textContent = String(tagWork);
+          els.countTagStudy.textContent = String(tagStudy);
+          els.countTagLife.textContent = String(tagLife);
+        }
+
+        function renderList() {
+          setViewLabel();
+          renderStats();
+
+          const filtered = todos
+            .filter(matchesView)
+            .filter(matchesFilter)
+            .filter(matchesSearch)
+            .sort((a, b) => {
+              // 未完成优先、再按 dueDate、再按 createdAt
+              if (a.completed !== b.completed) return a.completed ? 1 : -1;
+              const ad = a.dueDate || '9999-12-31';
+              const bd = b.dueDate || '9999-12-31';
+              if (ad !== bd) return ad.localeCompare(bd);
+              return b.createdAt - a.createdAt;
+            });
+
+          els.todoList.innerHTML = filtered.map(todo => {
+            const p = priorityChip(todo.priority);
+            const due = dueChip(todo);
+            const title = escapeHtml(todo.title);
+            const tag = escapeHtml(todo.tag);
+
+            const chips = [
+              `<span class="chip ${p.cls}">${escapeHtml(p.text)}</span>`,
+              due ? `<span class="chip ${due.cls}">${escapeHtml(due.text)}</span>` : '',
+              `<span class="chip gray">#${tag}</span>`
+            ].filter(Boolean).join('');
+
+            return `
+              <article class="todo" data-id="${todo.id}" data-completed="${todo.completed ? 'true' : 'false'}">
+                <label class="check" title="切换完成状态">
+                  <input type="checkbox" ${todo.completed ? 'checked' : ''} aria-label="切换完成状态：${title}" />
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 7 10 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </label>
+                <div class="todo-main">
+                  <p class="todo-title">${title}</p>
+                  <div class="todo-meta">${chips}</div>
+                </div>
+                <div class="todo-actions">
+                  <button class="icon-btn" type="button" data-action="edit" aria-label="编辑：${title}" title="编辑">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 20h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="icon-btn btn-danger" type="button" data-action="delete" aria-label="删除：${title}" title="删除">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 6h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M8 6V4h8v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          els.emptyState.hidden = filtered.length !== 0;
+        }
+
+        function setCurrentTab(filter) {
+          currentFilter = filter;
+          els.tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.filter === filter ? 'true' : 'false'));
+          renderList();
+        }
+
+        function setCurrentQuickView(view) {
+          currentView = { type: 'quick', value: view };
+          Array.from(els.quickViews.querySelectorAll('.side-item')).forEach(btn => {
+            btn.setAttribute('aria-current', btn.dataset.view === view ? 'page' : 'false');
+          });
+          Array.from(els.tagViews.querySelectorAll('.side-item')).forEach(btn => btn.setAttribute('aria-current', 'false'));
+          renderList();
+        }
+
+        function setCurrentTagView(tag) {
+          currentView = { type: 'tag', value: tag };
+          Array.from(els.tagViews.querySelectorAll('.side-item')).forEach(btn => {
+            btn.setAttribute('aria-current', btn.dataset.tag === tag ? 'page' : 'false');
+          });
+          Array.from(els.quickViews.querySelectorAll('.side-item')).forEach(btn => btn.setAttribute('aria-current', 'false'));
+          renderList();
+        }
+
+        function addTodo({ title, dueDate, priority, tag }) {
+          /** @type {Todo} */
+          const todo = {
+            id: uuid(),
+            title,
+            completed: false,
+            createdAt: Date.now(),
+            dueDate: dueDate || null,
+            priority,
+            tag,
+          };
+          todos.unshift(todo);
+          save();
+          renderList();
+        }
+
+        function toggleTodo(id, completed) {
+          const t = todos.find(x => x.id === id);
+          if (!t) return;
+          t.completed = completed;
+          save();
+          renderList();
+        }
+
+        function deleteTodo(id) {
+          todos = todos.filter(t => t.id !== id);
+          save();
+          renderList();
+        }
+
+        function editTodoTitle(id) {
+          const t = todos.find(x => x.id === id);
+          if (!t) return;
+          const next = prompt('编辑任务内容：', t.title);
+          if (next == null) return;
+          const v = next.trim();
+          if (!v) return;
+          t.title = v.slice(0, 120);
+          save();
+          renderList();
+        }
+
+        function clearCompleted() {
+          const before = todos.length;
+          todos = todos.filter(t => !t.completed);
+          if (todos.length !== before) save();
+          renderList();
+        }
+
+        // ===== 事件绑定 =====
+        els.tabs.forEach(btn => {
+          btn.addEventListener('click', () => setCurrentTab(btn.dataset.filter));
+        });
+
+        els.quickViews.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-view]');
+          if (!btn) return;
+          setCurrentQuickView(btn.dataset.view);
+        });
+
+        els.tagViews.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-tag]');
+          if (!btn) return;
+          setCurrentTagView(btn.dataset.tag);
+        });
+
+        els.addForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = els.titleInput.value.trim();
+          if (!title) return;
+          addTodo({
+            title: title.slice(0, 120),
+            dueDate: els.dueInput.value || null,
+            priority: els.prioritySelect.value,
+            tag: els.tagSelect.value,
+          });
+          els.titleInput.value = '';
+          els.titleInput.focus();
+        });
+
+        els.resetFormBtn.addEventListener('click', () => {
+          els.titleInput.value = '';
+          els.dueInput.value = '';
+          els.prioritySelect.value = 'P2';
+          els.tagSelect.value = '生活';
+          els.titleInput.focus();
+        });
+
+        els.searchInput.addEventListener('input', () => renderList());
+
+        els.clearCompletedBtn.addEventListener('click', () => clearCompleted());
+
+        els.todoList.addEventListener('click', (e) => {
+          const row = e.target.closest('.todo');
+          if (!row) return;
+          const id = row.dataset.id;
+          const actionBtn = e.target.closest('button[data-action]');
+          if (actionBtn) {
+            const act = actionBtn.dataset.action;
+            if (act === 'delete') deleteTodo(id);
+            if (act === 'edit') editTodoTitle(id);
+            return;
+          }
+        });
+
+        els.todoList.addEventListener('change', (e) => {
+          const row = e.target.closest('.todo');
+          if (!row) return;
+          const id = row.dataset.id;
+          const cb = e.target.closest('input[type="checkbox"]');
+          if (!cb) return;
+          toggleTodo(id, cb.checked);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
+          const mod = isMac ? e.metaKey : e.ctrlKey;
+          if (mod && (e.key === 'k' || e.key === 'K')) {
+            e.preventDefault();
+            els.searchInput.focus();
+            els.searchInput.select();
+          }
+          if (e.key === '/' && document.activeElement !== els.searchInput && document.activeElement !== els.titleInput) {
+            e.preventDefault();
+            els.searchInput.focus();
+          }
+          if (e.key === 'Escape' && document.activeElement === els.searchInput) {
+            els.searchInput.value = '';
+            renderList();
+          }
+        });
+
+        // ===== 初始化 =====
+        load();
+        seedIfEmpty();
+        renderList();
+      })();
+    </script>
+  </body>
+</html>
+
+

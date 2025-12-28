@@ -1,0 +1,38 @@
+:root {
+  --aliued-container: 1000px;
+  --aliued-bg: #000;
+  --aliued-text-muted: #979797;
+  --aliued-purple: #120633;
+  --aliued-purple-btn: #4e15bb;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", "Liberation Sans", sans-serif);
+  background: #fff;
+  color: #111;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: var(--aliued-container);
+  margin: 0 auto;
+}
+
+/* 让页面整体更接近原站的“黑顶栏 + 内容区”观感 */
+.page {
+  min-height: 100vh;
+  background: #fff;
+}
+
+

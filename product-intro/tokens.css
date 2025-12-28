@@ -1,0 +1,145 @@
+:root{
+  /* ===== Color Palette (from STYLEGUIDE.md) ===== */
+  --color-black:#000;
+  --color-white:#fff;
+  --color-transparent:transparent;
+
+  /* Brand */
+  --color-brand1-1:#eef3ff;
+  --color-brand1-2:#dfe8ff;
+  --color-brand1-6:#1047f5;
+  --color-brand1-7:#0c38c4;
+  --color-brand1-8:#022aa7;
+  --color-brand1-9:#1f1f49;
+
+  /* Text */
+  --color-text1-6:#fff;
+  --color-text1-5:#000;
+  --color-text1-4:#333;
+  --color-text1-3:#666;
+  --color-text1-2:#acacac;
+  --color-text1-1:#ccc;
+
+  /* Fill */
+  --color-fill1-1:#f8f8f8;
+  --color-fill1-2:#f3f3f3;
+  --color-fill1-3:#e1e1e1;
+  --color-fill1-4:#d8d8d8;
+
+  /* Line */
+  --color-line1-1:#e1e1e1;
+  --color-line1-2:#c8c8c8;
+  --color-line1-3:#a2a3a5;
+  --color-line1-4:#eee;
+
+  /* Semantic */
+  --color-notice-1:var(--color-brand1-6);
+  --color-success-1:#04c3b3;
+  --color-warning-1:#ff6a00;
+  --color-error-1:#f33200;
+
+  /* Gradients */
+  --color-gradient-1:linear-gradient(270deg,#79e8c7,#10cbbb);
+  --color-gradient-2:linear-gradient(270deg,#7dd2ff,#007ffc);
+  --color-gradient-3:linear-gradient(270deg,#ffed75,#f5cb22);
+  --color-gradient-4:linear-gradient(270deg,#ffa3a6,#ff5752);
+
+  /* ===== Typography ===== */
+  --font-family-base:OpenSans,"PingFang SC","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,Tahoma;
+
+  --font-weight-ultra-bold:900;
+  --font-weight-extra-bold:800;
+  --font-weight-semi-bold:600;
+  --font-weight-medium:500;
+  --font-weight-2:normal;
+  --font-weight-light:300;
+
+  --font-size-caption:12px;
+  --font-size-body-1:14px;
+  --font-size-subhead:16px;
+  --font-size-title:18px;
+  --font-size-headline:24px;
+  --font-size-display-1:28px;
+  --font-size-display-2:36px;
+  --font-size-display-3:40px;
+
+  --font-lineheight-1:1.3;
+  --font-lineheight-2:1.5;
+  --font-lineheight-3:2;
+
+  /* ===== Spacing (4px baseline) ===== */
+  --size-base:4px;
+  --s-zero:0px;
+  --s-0:var(--s-zero);
+  --s-1:4px;
+  --s-2:8px;
+  --s-3:12px;
+  --s-4:16px;
+  --s-5:20px;
+  --s-6:24px;
+  --s-7:28px;
+  --s-8:32px;
+  --s-9:36px;
+  --s-10:40px;
+  --s-12:48px;
+  --s-14:56px;
+  --s-15:60px;
+  --s-16:64px;
+  --s-18:72px;
+  --s-20:80px;
+  --s-24:96px;
+  --s-25:100px;
+  --s-30:120px;
+
+  /* ===== Corner ===== */
+  --corner-zero:0;
+  --corner-1:2px;
+  --corner-2:4px;
+  --corner-3:8px;
+  --corner-circle:50%;
+  --corner-semicircle:500px;
+
+  /* ===== Shadows ===== */
+  --shadow-1-down:0px 4px 8px 0px rgba(0,0,0,0.14);
+  --shadow-2-down:0px 4px 8px 0px rgba(0,0,0,0.08);
+  --shadow-3-down:0px 4px 8px 0px rgba(0,0,0,0.04);
+  --shadow-zero:none;
+
+  /* ===== Button tokens (core) ===== */
+  --btn-size-s-height:28px;
+  --btn-size-m-height:32px;
+  --btn-size-l-height:36px;
+  --btn-size-s-padding:12px;
+  --btn-size-m-padding:20px;
+  --btn-size-l-padding:24px;
+  --btn-size-s-corner:var(--corner-semicircle);
+  --btn-size-m-corner:var(--corner-semicircle);
+  --btn-size-l-corner:var(--corner-semicircle);
+  --btn-size-s-border-width:1px;
+  --btn-size-m-border-width:1px;
+  --btn-size-l-border-width:1px;
+  --btn-size-s-font:12px;
+  --btn-size-m-font:14px;
+  --btn-size-l-font:14px;
+
+  --btn-pure-primary-bg:var(--color-brand1-6);
+  --btn-pure-primary-bg-hover:var(--color-brand1-7);
+  --btn-pure-primary-bg-active:var(--color-brand1-8);
+  --btn-pure-primary-bg-disabled:var(--color-fill1-3);
+  --btn-pure-primary-border-color:var(--color-brand1-6);
+  --btn-pure-primary-color:var(--color-text1-6);
+  --btn-pure-primary-color-disabled:var(--color-text1-3);
+
+  --btn-pure-normal-bg:var(--color-white);
+  --btn-pure-normal-bg-hover:var(--color-brand1-1);
+  --btn-pure-normal-bg-active:var(--color-brand1-2);
+  --btn-pure-normal-border-color:var(--color-line1-2);
+  --btn-pure-normal-color:var(--color-text1-4);
+
+  /* ===== Extra tokens for this static page ===== */
+  --page-container-max:1120px;
+  --focus-ring:0 0 0 3px rgba(16,71,245,0.18);
+}
+
+
+
